@@ -114,7 +114,7 @@ try {
     if ($CheckOnly) { Write-Host 'Compatibility check passed. No files were installed.'; exit 0 }
     $desktop = [Environment]::GetFolderPath('Desktop')
     if ([string]::IsNullOrWhiteSpace($desktop)) { throw 'Windows could not find your desktop folder.' }
-    if ([string]::IsNullOrWhiteSpace($InstallRoot)) { $InstallRoot = Join-Path $desktop 'GuguGaga' }
+    if ([string]::IsNullOrWhiteSpace($InstallRoot)) { $InstallRoot = Join-Path $env:LOCALAPPDATA 'Programs\GuguGaga' }
     $session = Join-Path ([IO.Path]::GetTempPath()) ('gugugaga-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $session | Out-Null
     $manifestPath = Join-Path $session 'windows-release.json'
@@ -135,10 +135,25 @@ try {
     $shortcut.TargetPath = $exe
     $shortcut.WorkingDirectory = Split-Path -Parent $exe
     $shortcut.IconLocation = "$exe,0"
-    $shortcut.Description = 'GuguGaga desktop companion'
+    $shortcut.Description = 'GuguGaga desktop companion - double click to start'
     $shortcut.Save()
     Write-Host "Installed successfully: $exe" -ForegroundColor Green
-    if (-not $NoLaunch) { Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe); Write-Host 'The desktop pet is starting. You can also use the GuguGaga desktop shortcut.' }
+    if (-not $NoLaunch) {
+        # Restart only this user's previous desktop-pet installations when upgrading.
+        $ownedRoots = @((Join-Path $env:LOCALAPPDATA 'Programs\GuguGaga'),(Join-Path $desktop 'GuguGaga'))
+        try {
+            foreach ($oldProcess in @(Get-CimInstance Win32_Process -Filter "Name='GuguGaga.exe'")) {
+                $owned = $false
+                foreach ($ownedRoot in $ownedRoots) {
+                    if ($oldProcess.ExecutablePath -and $oldProcess.ExecutablePath.StartsWith($ownedRoot.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) { $owned = $true }
+                }
+                if ($owned) { Stop-Process -Id $oldProcess.ProcessId -ErrorAction SilentlyContinue }
+            }
+        } catch { Write-Host 'An older desktop pet may still be running. Exit it from its tray menu if the new version is not visible.' }
+        $started = Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -PassThru
+        if ($started.WaitForExit(3500) -and $started.ExitCode -ne 0) { throw "The desktop pet stopped on startup (exit $($started.ExitCode)). Please keep the installation log." }
+        Write-Host 'The desktop pet is starting. You can also use the GuguGaga desktop shortcut.'
+    }
     Remove-Item -LiteralPath $archivePath
     Remove-Item -LiteralPath $manifestPath
     Remove-Item -LiteralPath $session # Empty folder only.

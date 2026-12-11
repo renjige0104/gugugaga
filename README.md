@@ -4,7 +4,7 @@
 
 **Windows 桌面陪伴 · 透明置顶 · 表情互动 · 便携运行**
 
-[一键安装到桌面](https://github.com/renjige0104/gugugaga/releases/latest/download/Install-GuguGaga.cmd) · [手动下载便携版](https://github.com/renjige0104/gugugaga/releases/latest) · [功能一览](#会做什么) · [上手指南](#怎么陪他玩) · [版本亮点](#v05-的小进步)
+[一键安装到桌面](https://github.com/renjige0104/gugugaga/releases/latest/download/GuguGaga-Setup.exe) · [手动下载便携版](https://github.com/renjige0104/gugugaga/releases/latest) · [功能一览](#会做什么) · [上手指南](#怎么陪他玩) · [版本亮点](#v06-的小进步)
 
 </div>
 
@@ -14,19 +14,7 @@
 
 ## 一键安装到桌面
 
-下载 [Install-GuguGaga.cmd](https://github.com/renjige0104/gugugaga/releases/latest/download/Install-GuguGaga.cmd) 后双击，自动识别系统、下载对应程序、校验完整性、解压到桌面 **GuguGaga** 文件夹并创建快捷方式。无需安装 Git、Node.js，也不需要管理员权限。安装时需要能连接 GitHub。
-
-### 让豆包帮你安装
-
-把下面这段话发给豆包即可：
-
-> 请把 https://github.com/renjige0104/gugugaga 的咕咕嘎嘎桌宠安装到我的 Windows 桌面并启动。请读取仓库 AGENTS.md，运行 install.ps1，自动检测系统和架构，下载 Releases 应用包并校验，不要只下载介绍图片或仓库 ZIP；如果系统不支持或下载失败，请给我真实错误。
-
-如果已经下载并解压了本仓库，直接双击 **Install-GuguGaga.cmd**；也可以在该目录运行：
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
-```
+下载 [GuguGaga-Setup.exe](https://github.com/renjige0104/gugugaga/releases/latest/download/GuguGaga-Setup.exe) 后双击，自动识别系统并安装桌宠，桌面只创建 **GuguGaga 快捷方式**。以后双击快捷方式就能打开，不用再次下载。程序文件放在本机应用目录，不占用桌面。首次安装需要能连接 GitHub，无需管理员权限。
 
 ### 系统要求与手动下载
 
@@ -48,6 +36,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 | 💗 **摸头反馈** | 鼠标在头顶轻轻移动会微笑，连续抚摸会大笑并冒爱心。 |
 | 💤 **安静睡着** | 不与他互动约 10 秒便会睡觉；移到人物身上或继续打字会醒来。 |
 | 🎵 **机械键盘音效** | 按下与抬起都有声音，支持音效开关和音量调整。 |
+| 🐾 **跟随鼠标** | 在右键菜单开启“跟随鼠标移动”，小家伙平滑跟到鼠标旁；可随时关闭。 |
+| 📌 **保持置顶** | 在右键菜单开关“保持置顶”；跟随和置顶选择会记住，下次启动继续使用。 |
 | 🖱️ **自由摆放** | 直接拖动人物或键盘；透明空白可点击穿透，减少遮挡。 |
 | ⚙️ **随手调整** | 右击键盘或托盘打开设置，支持 75%～150% 大小、暂停、隐藏和退出。 |
 
@@ -57,7 +47,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ## 怎么陪他玩
 
-1. 双击 **Install-GuguGaga.cmd** 自动安装；手动安装则下载对应系统的完整应用 ZIP。
+1. 下载并双击 **GuguGaga-Setup.exe**，自动安装并创建桌面快捷方式。
 2. 双击桌面 **GuguGaga** 快捷方式，把小家伙拖到喜欢的位置。
 3. 开始打字，或把鼠标移到他头上试试。
 
@@ -65,11 +55,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 | :--- | :--- |
 | 换个表情 | 右击脑袋 |
 | 挪个位置 | 按住人物或键盘拖动 |
+| 开关鼠标跟随、保持置顶 | 右击键盘或系统托盘；默认跟随关闭、置顶开启 |
 | 调大小、声音和字母弹出 | 右击键盘或系统托盘 |
 | 让他休息 | 放着约 10 秒不互动 |
 | 暂停或退出 | 在右键菜单中选择 |
 
-## v0.5 的小进步
+## v0.6 的小进步
+
+- 新增鼠标跟随和保持置顶开关，自动保存这两项设置。
+- 新增图形安装程序，自动安装到本机应用目录，桌面只留快捷方式。
+- 安装完成自动启动，之后可直接从桌面打开。
+
+### 原有体验继续保留
 
 - 恢复第一版原始脸部素材，提高画布绘制分辨率。
 - 调整头身和双手比例，保持领口、袖口的自然衔接。
@@ -92,6 +89,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 **一点小表情，一天好心情。**
 
-官方下载与使用指南 · Windows v0.5
+官方下载与使用指南 · Windows v0.6
 
 </div>
