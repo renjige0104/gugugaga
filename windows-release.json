@@ -1,18 +1,18 @@
 {
-  "version": "v0.6",
+  "version": "v0.7",
   "minimumWindowsBuild": 10240,
   "packages": {
     "x64": {
-      "url": "https://github.com/renjige0104/gugugaga/releases/download/v0.6.0/GuguGaga-Windows-v0.6-x64.zip",
-      "sha256": "801bbdcba91a490731f65bce9f89039007a548600280a23372675bd550313303",
-      "bytes": 141567936,
-      "root": "GuguGaga-Windows-v0.6-x64"
+      "url": "https://github.com/renjige0104/gugugaga/releases/download/v0.7.0/GuguGaga-Windows-v0.7-x64.zip",
+      "sha256": "decf117fdf82edfd6ef1a733ce817fb046723077c6066216053272f873fbb8d6",
+      "bytes": 142234607,
+      "root": "GuguGaga-Windows-v0.7-x64"
     },
     "arm64": {
-      "url": "https://github.com/renjige0104/gugugaga/releases/download/v0.6.0/GuguGaga-Windows-v0.6-arm64.zip",
-      "sha256": "510ff07490747e649b04029c83a38e702a2b06bce195be2255b1c8c966bbca2d",
-      "bytes": 141538284,
-      "root": "GuguGaga-Windows-v0.6-arm64"
+      "url": "https://github.com/renjige0104/gugugaga/releases/download/v0.7.0/GuguGaga-Windows-v0.7-arm64.zip",
+      "sha256": "ccaaf0953c4a093a8f6201e6ef5d858b6c663698606596084b47b3a8dc960b37",
+      "bytes": 142205414,
+      "root": "GuguGaga-Windows-v0.7-arm64"
     }
   }
 }
