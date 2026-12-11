@@ -4,13 +4,39 @@
 
 **Windows 桌面陪伴 · 透明置顶 · 表情互动 · 便携运行**
 
-[下载 Windows 便携版](https://github.com/renjige0104/gugugaga/releases/latest) · [功能一览](#会做什么) · [上手指南](#怎么陪他玩) · [版本亮点](#v05-的小进步)
+[一键安装到桌面](https://github.com/renjige0104/gugugaga/releases/latest/download/Install-GuguGaga.cmd) · [手动下载便携版](https://github.com/renjige0104/gugugaga/releases/latest) · [功能一览](#会做什么) · [上手指南](#怎么陪他玩) · [版本亮点](#v05-的小进步)
 
 </div>
 
 > 一只坐在键盘前陪你上班的小家伙。你认真打字，他跟着敲；你伸手摸摸，他就笑；不理他一会儿，他会安静睡着。
 
 > **快来下载一个属于你的工作搭子。**
+
+## 一键安装到桌面
+
+下载 [Install-GuguGaga.cmd](https://github.com/renjige0104/gugugaga/releases/latest/download/Install-GuguGaga.cmd) 后双击，自动识别系统、下载对应程序、校验完整性、解压到桌面 **GuguGaga** 文件夹并创建快捷方式。无需安装 Git、Node.js，也不需要管理员权限。安装时需要能连接 GitHub。
+
+### 让豆包帮你安装
+
+把下面这段话发给豆包即可：
+
+> 请把 https://github.com/renjige0104/gugugaga 的咕咕嘎嘎桌宠安装到我的 Windows 桌面并启动。请读取仓库 AGENTS.md，运行 install.ps1，自动检测系统和架构，下载 Releases 应用包并校验，不要只下载介绍图片或仓库 ZIP；如果系统不支持或下载失败，请给我真实错误。
+
+如果已经下载并解压了本仓库，直接双击 **Install-GuguGaga.cmd**；也可以在该目录运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+### 系统要求与手动下载
+
+| 系统 | 对应版本 |
+| :--- | :--- |
+| Windows 10 / 11，Intel 或 AMD 64 位 | Windows x64 便携包 |
+| Windows 10 / 11，ARM64（如部分骁龙设备） | Windows ARM64 便携包 |
+| Windows 7 / 8 / 8.1，或 32 位 Windows | 当前版本不支持；安装器会明确提示 |
+
+手动安装请从 [Releases](https://github.com/renjige0104/gugugaga/releases/latest) 选择对应架构的 **Windows 应用 ZIP**，完整解压后运行 **GuguGaga.exe**，保留所有文件。程序包约 135 MB。**Code → Download ZIP** 下载的是本站说明、图片和安装入口；不要把表情图片当作程序。
 
 ## 会做什么
 
@@ -31,8 +57,8 @@
 
 ## 怎么陪他玩
 
-1. 从 [Releases](https://github.com/renjige0104/gugugaga/releases/latest) 下载 **GuguGaga-Windows-v0.5.zip**，然后完整解压。
-2. 双击 **GuguGaga.exe**，把小家伙拖到喜欢的位置。
+1. 双击 **Install-GuguGaga.cmd** 自动安装；手动安装则下载对应系统的完整应用 ZIP。
+2. 双击桌面 **GuguGaga** 快捷方式，把小家伙拖到喜欢的位置。
 3. 开始打字，或把鼠标移到他头上试试。
 
 | 你想做的事 | 操作 |

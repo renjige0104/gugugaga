@@ -1,0 +1,18 @@
+{
+  "version": "v0.5",
+  "minimumWindowsBuild": 10240,
+  "packages": {
+    "x64": {
+      "url": "https://github.com/renjige0104/gugugaga/releases/download/v0.5.0/GuguGaga-Windows-v0.5.zip",
+      "sha256": "b933a45e9d2db256053042848cea95838523375501a5ca65d0c35606a60acafb",
+      "bytes": 141566328,
+      "root": "GuguGaga-Windows-v0.5"
+    },
+    "arm64": {
+      "url": "https://github.com/renjige0104/gugugaga/releases/download/v0.5.0/GuguGaga-Windows-v0.5-arm64.zip",
+      "sha256": "102cf8e14a806572d2cd2596281fc11c5b9491b7c40477fbca96699125fcc001",
+      "bytes": 141537590,
+      "root": "GuguGaga-Windows-v0.5-arm64"
+    }
+  }
+}
