@@ -48,25 +48,69 @@ function Assert-GuguPackage {
 }
 
 function Get-GuguFile {
-    param([string]$Uri, [string]$Path)
+    param([string]$Uri, [string]$Path, [long]$ExpectedBytes = 0)
+    if ($ExpectedBytes -gt 1048576) {
+        # Bounded ranges avoid long, silent downloads on proxies that buffer large responses.
+        $output = [IO.File]::Create($Path)
+        try {
+            [long]$offset = 0
+            while ($offset -lt $ExpectedBytes) {
+                [long]$end = [Math]::Min($offset + 4194303, $ExpectedBytes - 1)
+                $done = $false
+                for ($partAttempt = 1; $partAttempt -le 3; $partAttempt++) {
+                    $output.SetLength($offset); $output.Position = $offset
+                    try {
+                        $partRequest = [Net.HttpWebRequest]::Create($Uri)
+                        $partRequest.Timeout = 20000; $partRequest.ReadWriteTimeout = 30000
+                        $partRequest.UserAgent = 'GuguGaga-Desktop-Installer'
+                        $partRequest.AddRange($offset, $end)
+                        $partResponse = $partRequest.GetResponse()
+                        try {
+                            if ([int]$partResponse.StatusCode -eq 206) {
+                                $range = $partResponse.Headers['Content-Range']
+                                if ($range -notmatch '^bytes (\d+)-(\d+)/(\d+)$') { throw 'Missing download range information.' }
+                                if ([long]$Matches[1] -ne $offset -or [long]$Matches[2] -ne $end -or [long]$Matches[3] -ne $ExpectedBytes) { throw 'Unexpected download range.' }
+                            } elseif ([int]$partResponse.StatusCode -eq 200 -and $offset -eq 0) {
+                                $end = $ExpectedBytes - 1 # Server returned the complete file instead.
+                            } else { throw 'The server did not return the requested download range.' }
+                            $input = $partResponse.GetResponseStream()
+                            try {
+                                $buffer = New-Object byte[] 65536
+                                [long]$received = 0
+                                while (($count = $input.Read($buffer,0,$buffer.Length)) -gt 0) {
+                                    $received += $count
+                                    if ($received -gt $end-$offset+1) { throw 'Download range exceeds the expected size.' }
+                                    $output.Write($buffer,0,$count)
+                                }
+                                if ($received -ne $end-$offset+1) { throw 'Download range was interrupted.' }
+                            } finally { $input.Dispose() }
+                        } finally { $partResponse.Dispose() }
+                        $done = $true; break
+                    } catch {
+                        if ($partAttempt -eq 3) { throw "Download interrupted at $offset bytes: $($_.Exception.Message)" }
+                        Write-Host "Retrying current download segment ($partAttempt/3)..."
+                    }
+                }
+                if (-not $done) { throw 'Download could not be completed.' }
+                $offset = $end + 1
+                Write-Host ('Downloaded: ' + [Math]::Round($offset/1MB) + ' / ' + [Math]::Round($ExpectedBytes/1MB) + ' MB')
+            }
+        } finally { $output.Dispose() }
+        return
+    }
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         try {
-            $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
-            if (Test-Path -LiteralPath $curl) {
-                & $curl --fail --location --silent --show-error --connect-timeout 20 --max-time 600 --speed-limit 1024 --speed-time 40 --output $Path --url $Uri
-                if ($LASTEXITCODE -ne 0) { throw "Download tool returned exit code $LASTEXITCODE" }
-            } else {
-                $request = [Net.HttpWebRequest]::Create($Uri)
-                $request.Timeout = 30000
-                $request.ReadWriteTimeout = 60000
-                $request.UserAgent = 'GuguGaga-Desktop-Installer'
-                $response = $request.GetResponse()
-                try {
-                    $inputStream = $response.GetResponseStream()
-                    $outputStream = [IO.File]::Create($Path)
-                    try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
-                } finally { $response.Dispose() }
-            }
+            # HttpWebRequest inherits Windows proxy settings, including configured local proxies.
+            $request = [Net.HttpWebRequest]::Create($Uri)
+            $request.Timeout = 20000
+            $request.ReadWriteTimeout = 60000
+            $request.UserAgent = 'GuguGaga-Desktop-Installer'
+            $response = $request.GetResponse()
+            try {
+                $inputStream = $response.GetResponseStream()
+                $outputStream = [IO.File]::Create($Path)
+                try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
+            } finally { $response.Dispose() }
             return
         } catch {
             if ($attempt -eq 3) { throw "Download failed after 3 attempts. Check access to GitHub Releases and raw.githubusercontent.com. Details: $($_.Exception.Message)" }
@@ -149,7 +193,7 @@ try {
     Assert-GuguPackage $package $architecture
     $archivePath = Join-Path $session 'desktop-pet.zip'
     Write-Host '[2/4] Downloading the application (about 135 MB). Please keep this window open...'
-    Get-GuguFile $package.url $archivePath
+    Get-GuguFile $package.url $archivePath ([long]$package.bytes)
     Write-Host '[3/4] Verifying and extracting the complete application...'
     $exe = Install-GuguArchive $archivePath $package $architecture $InstallRoot $manifest.version
     Write-Host '[4/4] Creating desktop shortcut...'
@@ -164,6 +208,8 @@ try {
     if (-not $NoLaunch) {
         # Restart only this user's previous desktop-pet installations when upgrading.
         $ownedRoots = @((Join-Path $env:LOCALAPPDATA 'Programs\GuguGaga'),(Join-Path $desktop 'GuguGaga'))
+        $oldDesktopName = ''+[char]0x5495+[char]0x5495+[char]0x560E+[char]0x560E+[char]0x684C+[char]0x5BA0
+        $ownedRoots += Join-Path $desktop $oldDesktopName
         try {
             foreach ($oldProcess in @([Diagnostics.Process]::GetProcessesByName('GuguGaga'))) {
                 $owned = $false
