@@ -30,6 +30,14 @@ function Get-GuguPeMachine {
     } finally { $reader.Dispose(); $stream.Dispose() }
 }
 
+function Get-GuguSha256 {
+    param([string]$Path)
+    $stream = [IO.File]::OpenRead($Path)
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+    finally { $algorithm.Dispose(); $stream.Dispose() }
+}
+
 function Assert-GuguPackage {
     param($Package, [string]$Architecture)
     if ($Package.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or [long]$Package.bytes -lt 1000000) { throw 'Invalid release checksum or size.' }
@@ -72,7 +80,7 @@ function Install-GuguArchive {
     param([string]$ArchivePath, $Package, [string]$Architecture, [string]$TargetRoot, [string]$Version)
     Assert-GuguPackage $Package $Architecture
     if ((Get-Item -LiteralPath $ArchivePath).Length -ne [long]$Package.bytes) { throw 'Incomplete download: file size mismatch. Please retry.' }
-    if ((Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash -ne $Package.sha256) { throw 'Download checksum mismatch. Installation stopped; please retry.' }
+    if ((Get-GuguSha256 $ArchivePath) -ne $Package.sha256) { throw 'Download checksum mismatch. Installation stopped; please retry.' }
     $targetRootFull = [IO.Path]::GetFullPath($TargetRoot)
     New-Item -ItemType Directory -Path $targetRootFull -Force | Out-Null
     # Extract beside the final folder, then move atomically. Existing user files are never replaced.
@@ -142,12 +150,13 @@ try {
         # Restart only this user's previous desktop-pet installations when upgrading.
         $ownedRoots = @((Join-Path $env:LOCALAPPDATA 'Programs\GuguGaga'),(Join-Path $desktop 'GuguGaga'))
         try {
-            foreach ($oldProcess in @(Get-CimInstance Win32_Process -Filter "Name='GuguGaga.exe'")) {
+            foreach ($oldProcess in @([Diagnostics.Process]::GetProcessesByName('GuguGaga'))) {
                 $owned = $false
+                try { $oldExecutable = $oldProcess.MainModule.FileName } catch { continue }
                 foreach ($ownedRoot in $ownedRoots) {
-                    if ($oldProcess.ExecutablePath -and $oldProcess.ExecutablePath.StartsWith($ownedRoot.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) { $owned = $true }
+                    if ($oldExecutable -and $oldExecutable.StartsWith($ownedRoot.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) { $owned = $true }
                 }
-                if ($owned) { Stop-Process -Id $oldProcess.ProcessId -ErrorAction SilentlyContinue }
+                if ($owned) { try { $oldProcess.Kill(); $oldProcess.WaitForExit(3000) | Out-Null } catch {} }
             }
         } catch { Write-Host 'An older desktop pet may still be running. Exit it from its tray menu if the new version is not visible.' }
         $started = Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -PassThru
