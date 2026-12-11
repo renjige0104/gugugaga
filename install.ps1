@@ -51,7 +51,22 @@ function Get-GuguFile {
     param([string]$Uri, [string]$Path)
     for ($attempt = 1; $attempt -le 3; $attempt++) {
         try {
-            Invoke-WebRequest -UseBasicParsing -Uri $Uri -OutFile $Path -TimeoutSec 600 -Headers @{'User-Agent'='GuguGaga-Desktop-Installer'}
+            $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+            if (Test-Path -LiteralPath $curl) {
+                & $curl --fail --location --silent --show-error --connect-timeout 20 --max-time 600 --speed-limit 1024 --speed-time 40 --output $Path --url $Uri
+                if ($LASTEXITCODE -ne 0) { throw "Download tool returned exit code $LASTEXITCODE" }
+            } else {
+                $request = [Net.HttpWebRequest]::Create($Uri)
+                $request.Timeout = 30000
+                $request.ReadWriteTimeout = 60000
+                $request.UserAgent = 'GuguGaga-Desktop-Installer'
+                $response = $request.GetResponse()
+                try {
+                    $inputStream = $response.GetResponseStream()
+                    $outputStream = [IO.File]::Create($Path)
+                    try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
+                } finally { $response.Dispose() }
+            }
             return
         } catch {
             if ($attempt -eq 3) { throw "Download failed after 3 attempts. Check access to GitHub Releases and raw.githubusercontent.com. Details: $($_.Exception.Message)" }
