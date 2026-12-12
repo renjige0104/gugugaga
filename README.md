@@ -26,6 +26,19 @@
 
 手动安装请从 [Releases](https://github.com/renjige0104/gugugaga/releases/latest) 选择对应架构的 **Windows 应用 ZIP**，完整解压后运行 **GuguGaga.exe**，保留所有文件。程序包约 135 MB。**Code → Download ZIP** 下载的是本站说明、图片和安装入口；不要把表情图片当作程序。
 
+## Mac 测试版
+
+已提供 **苹果芯片（M 系列）** 和 **Intel** 两种版本：[打开 Mac 测试版下载页](https://github.com/renjige0104/gugugaga/releases/tag/macos-v0.7.1-test)。
+
+| Mac 类型 | 安装包 |
+| :--- | :--- |
+| 苹果芯片（M 系列） | [下载 ARM64 DMG](https://github.com/renjige0104/gugugaga/releases/download/macos-v0.7.1-test/GuguGaga-macOS-0.7.1-arm64-test.dmg) |
+| Intel 处理器 | [下载 Intel DMG](https://github.com/renjige0104/gugugaga/releases/download/macos-v0.7.1-test/GuguGaga-macOS-0.7.1-x64-test.dmg) |
+
+打开 DMG 后，把 **GuguGaga.app** 拖到“应用程序”。打字互动需要你手动允许辅助功能权限；系统另行提示输入监控时也需要手动允许，随后重新打开桌宠。
+
+两种版本均已通过 macOS 15 云端启动与画面渲染检查，尚未完成用户桌面互动实测。**测试包未做 Apple Developer ID 签名和公证，首次打开可能被 macOS 拦截。**
+
 ## 会做什么
 
 | 互动 | 小家伙的反应 |
