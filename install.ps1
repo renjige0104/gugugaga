@@ -149,7 +149,7 @@ function Install-GuguArchive {
     [IO.Compression.ZipFile]::ExtractToDirectory($ArchivePath,$stage)
     $appFolder = Join-Path $stage $Package.root
     $executable = Join-Path $appFolder 'GuguGaga.exe'
-    foreach ($file in @('GuguGaga.exe','resources\app.asar','icudtl.dat','ffmpeg.dll','libGLESv2.dll','locales\en-US.pak')) {
+    foreach ($file in @('GuguGaga.exe','resources\app.asar','icudtl.dat','ffmpeg.dll','resources.pak','v8_context_snapshot.bin','locales\en-US.pak')) {
         if (-not (Test-Path -LiteralPath (Join-Path $appFolder $file) -PathType Leaf)) { throw "The package is incomplete: missing $file" }
     }
     $expectedMachine = if ($Architecture -eq 'arm64') { 0xAA64 } else { 0x8664 }
@@ -192,7 +192,7 @@ try {
     if (-not $package) { throw "No package is available for $architecture. Please see https://github.com/renjige0104/gugugaga/releases/latest" }
     Assert-GuguPackage $package $architecture
     $archivePath = Join-Path $session 'desktop-pet.zip'
-    Write-Host '[2/4] Downloading the application (about 135 MB). Please keep this window open...'
+    Write-Host '[2/4] Downloading the application. Please keep this window open...'
     Get-GuguFile $package.url $archivePath ([long]$package.bytes)
     Write-Host '[3/4] Verifying and extracting the complete application...'
     $exe = Install-GuguArchive $archivePath $package $architecture $InstallRoot $manifest.version
